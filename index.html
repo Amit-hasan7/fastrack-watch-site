@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fastrack Field — Taken apart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,500;12..96,700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06100d; --bg2:#0c1b16; --steel:#cfd4d6; --mute:#8a9a94; --tan:#c4854a; --yellow:#f2b705; --line:rgba(207,212,214,.28);
+  --head:"Bricolage Grotesque",system-ui,sans-serif; --body:"Newsreader",Georgia,serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);color:var(--steel);scroll-behavior:smooth}
+body{font-family:var(--body);font-size:19px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--yellow);outline-offset:4px}
+
+nav{position:fixed;inset:0 0 auto 0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:22px clamp(20px,4vw,56px);font-family:var(--head);font-size:15px;mix-blend-mode:difference}
+nav b{font-weight:700;letter-spacing:.02em}
+nav a.buy{border:1px solid var(--steel);border-radius:99px;padding:8px 20px}
+
+/* scroll stage */
+.track{height:520vh;position:relative}
+.sticky{position:sticky;top:0;height:100vh;overflow:hidden;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,#10281f 0%,var(--bg) 70%)}
+.frame{position:relative;width:min(100vw,177.78vh);aspect-ratio:16/9}
+.frame video{width:100%;height:100%;display:block;object-fit:cover}
+.frame::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,var(--bg) 100%);pointer-events:none}
+
+.copy{position:absolute;left:clamp(20px,6vw,96px);bottom:clamp(40px,12vh,120px);max-width:560px;z-index:5;transition:opacity .5s,transform .5s}
+.copy h1,.copy h2{font-family:var(--head);font-weight:300;font-size:clamp(40px,7vw,104px);line-height:.95;letter-spacing:-.035em;color:#fff}
+.copy p{margin-top:20px;color:var(--mute);max-width:34ch}
+.copy[data-hide]{opacity:0;transform:translateY(24px);pointer-events:none}
+.copy.mid{left:auto;right:clamp(20px,6vw,96px);text-align:right}
+.copy.mid p{margin-left:auto}
+.cue{position:absolute;left:50%;bottom:28px;translate:-50% 0;font-family:var(--head);font-size:13px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:10px;transition:opacity .4s}
+.cue i{width:1px;height:42px;background:linear-gradient(var(--steel),transparent);animation:drip 2s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* part labels: each reveals as its part separates, line draws toward the part */
+.tag{position:absolute;display:flex;align-items:flex-start;gap:14px;width:31%;top:calc(var(--y) - .8em);font-family:var(--head);font-size:clamp(12px,1.25vw,17px);line-height:1.2;color:#fff;--p:0;pointer-events:none}
+.tag.l{left:3%}
+.tag.r{right:3%;flex-direction:row-reverse;text-align:right}
+.tag span{flex:none;opacity:var(--p);transform:translateX(calc((1 - var(--p)) * var(--dx)))}
+.tag.l{--dx:-18px}.tag.r{--dx:18px}
+.tag small{display:block;margin-top:4px;font-family:var(--body);font-style:italic;font-size:.85em;color:var(--mute)}
+.tag i{flex:1;position:relative;height:1px;margin-top:.62em;background:var(--yellow);opacity:.85;transform:scaleX(var(--p));transform-origin:left center}
+.tag.r i{transform-origin:right center}
+.tag i::after{content:"";position:absolute;top:-3px;width:7px;height:7px;border-radius:50%;background:var(--yellow);opacity:calc((var(--p) - .8) * 5)}
+.tag.l i::after{right:-3px}.tag.r i::after{left:-3px}
+
+/* collection showcase */
+.showcase{margin-top:64px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(28px,5vw,88px);align-items:center}
+.stage{position:relative;aspect-ratio:4/5;max-height:80vh;width:100%;border-radius:6px;overflow:hidden;background:var(--bg2);box-shadow:0 50px 100px -40px #000}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity .7s ease,transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.stage img.on{opacity:1;transform:none}
+.stage::after{content:"";position:absolute;inset:0;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);pointer-events:none}
+.picker{display:flex;flex-direction:column}
+.opt{display:grid;grid-template-columns:64px 1fr auto;gap:18px;align-items:center;text-align:left;font:inherit;color:var(--mute);background:none;border:0;border-top:1px solid var(--line);padding:16px 0;cursor:pointer;position:relative;transition:color .3s}
+.opt:last-of-type{border-bottom:1px solid var(--line)}
+.opt img{width:64px;height:64px;object-fit:cover;border-radius:50%;filter:grayscale(.7) brightness(.7);transition:filter .4s,box-shadow .4s}
+.opt b{font-family:var(--head);font-weight:500;font-size:clamp(18px,1.8vw,23px)}
+.opt span{font-family:var(--head);font-size:16px}
+.opt::before{content:"";position:absolute;left:0;top:-1px;height:1px;width:100%;background:var(--yellow);transform:scaleX(0);transform-origin:left;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.opt:hover{color:var(--steel)}
+.opt[aria-selected="true"]{color:#fff}
+.opt[aria-selected="true"]::before{transform:scaleX(1)}
+.opt[aria-selected="true"] img{filter:none;box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--yellow)}
+.detail{margin-top:36px;min-height:250px;transition:opacity .25s,transform .25s}
+.detail.swap{opacity:0;transform:translateY(8px)}
+.detail p{color:var(--mute);max-width:40ch}
+.detail dl{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:12px 36px;margin-top:24px}
+.detail dt{font-family:var(--head);font-size:13px;color:var(--mute)}
+.detail dd{font-family:var(--head);font-size:16px;color:#fff;margin-top:2px}
+.buy-row{display:flex;align-items:center;gap:28px;margin-top:30px;font-family:var(--head)}
+.price{font-weight:300;font-size:clamp(30px,3.4vw,44px);color:#fff;letter-spacing:-.02em}
+.add{font:inherit;font-weight:500;font-size:15px;color:#1a1300;background:var(--yellow);border:1px solid var(--yellow);border-radius:99px;padding:13px 30px;cursor:pointer;transition:background .25s,color .25s,transform .25s}
+.add:hover{transform:scale(1.04)}
+.add[aria-pressed="true"]{background:none;color:var(--steel);border-color:var(--line)}
+nav .cart{display:flex;gap:18px;align-items:center}
+@media (max-width:860px){.showcase{grid-template-columns:1fr}.stage{max-height:70vh}.detail dl{grid-template-columns:repeat(2,auto)}}
+
+/* sections */
+section.pad{padding:clamp(80px,14vh,180px) clamp(20px,6vw,96px)}
+.wrap{max-width:1180px;margin:0 auto}
+h3{font-family:var(--head);font-weight:300;font-size:clamp(34px,5vw,68px);line-height:1;letter-spacing:-.03em;color:#fff;max-width:14ch}
+.lead{margin-top:28px;max-width:44ch;color:var(--mute)}
+.parts{margin-top:72px;border-top:1px solid var(--line)}
+.part{display:grid;grid-template-columns:minmax(150px,1fr) 2fr;gap:32px;padding:30px 0;border-bottom:1px solid var(--line)}
+.part h4{font-family:var(--head);font-weight:500;font-size:22px;color:#fff}
+.part p{color:var(--mute);max-width:52ch}
+.strap{background:var(--bg2);display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,80px);align-items:center}
+.swatch{aspect-ratio:4/5;border-radius:4px;background:
+  repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 2px,transparent 2px 5px),
+  linear-gradient(160deg,#d29a5f,var(--tan) 45%,#8f5a2c);position:relative;box-shadow:0 40px 80px -30px #000}
+.swatch::after{content:"";position:absolute;inset:14px;border:1.5px dashed rgba(40,20,5,.55);border-radius:2px}
+.specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:48px 32px;margin-top:64px}
+.specs dt{font-family:var(--head);font-size:14px;color:var(--mute)}
+.specs dd{font-family:var(--head);font-weight:300;font-size:clamp(26px,3vw,38px);color:#fff;letter-spacing:-.02em;margin-top:6px}
+.cta{text-align:center;background:radial-gradient(ellipse at 50% 100%,#14362a,var(--bg) 70%)}
+.cta h3{margin:0 auto;max-width:12ch}
+.btn{display:inline-block;margin-top:40px;font-family:var(--head);font-weight:500;background:var(--yellow);color:#1a1300;padding:16px 38px;border-radius:99px;transition:transform .25s}
+.btn:hover{transform:scale(1.04)}
+footer{padding:32px clamp(20px,6vw,96px);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-family:var(--head);font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
+
+@media (max-width:760px){
+  .frame{width:170vw;max-width:none}
+  .tag{display:none}
+  .part{grid-template-columns:1fr;gap:8px}
+  .strap{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cue i{animation:none}.tag,.copy{transition:none}}
+</style>
+</head>
+<body>
+<nav><b>Fastrack Field</b><div class="cart"><a href="#collection">Collection</a><a class="buy" href="#collection">Cart (<span id="count">0</span>)</a></div></nav>
+
+<div class="track" id="track">
+  <div class="sticky">
+    <div class="frame" id="frame">
+      <video id="v" src="watch.mp4" muted playsinline preload="auto" tabindex="-1" aria-label="The watch separating into its six parts as you scroll"></video>
+      <div class="tag l" style="--y:8.8%"><span>Sapphire crystal<small>Domed, scratch resistant</small></span><i></i></div>
+      <div class="tag r" style="--y:21.7%"><span>Steel bezel<small>Brushed, hand finished</small></span><i></i></div>
+      <div class="tag l" style="--y:38%"><span>Dial<small>Black, concentric ring texture</small></span><i></i></div>
+      <div class="tag r" style="--y:50.4%"><span>Movement<small>Gears, balance and crown stem</small></span><i></i></div>
+      <div class="tag l" style="--y:65%"><span>Case<small>Stainless steel, 3 o'clock crown</small></span><i></i></div>
+      <div class="tag r" style="--y:83%"><span>Case back<small>Sealed, engraved</small></span><i></i></div>
+    </div>
+
+    <div class="copy" id="c1"><h1>Time,<br>taken apart.</h1><p>Fastrack Field. Scroll to open the case.</p></div>
+    <div class="copy mid" id="c2" data-hide><h2>Six parts.<br>One hour at a time.</h2><p>Everything you wear every day, laid out layer by layer.</p></div>
+    <div class="cue" id="cue"><span>Scroll</span><i></i></div>
+  </div>
+</div>
+
+<section class="pad">
+  <div class="wrap">
+    <h3>What is inside the Field</h3>
+    <p class="lead">Each layer does one job. Together they keep the watch accurate, dry and comfortable on the wrist.</p>
+    <div class="parts">
+      <div class="part"><h4>Sapphire crystal</h4><p>A domed glass that protects the dial and bends light so the numerals stay readable from any angle.</p></div>
+      <div class="part"><h4>Steel bezel</h4><p>A brushed ring that frames the minute track and holds the crystal in place.</p></div>
+      <div class="part"><h4>Dial</h4><p>Matte black with a ringed texture, slim baton markers and the yellow Fastrack mark.</p></div>
+      <div class="part"><h4>Movement</h4><p>The mechanism behind the hands. Gears, springs and the crown stem work together to count each second.</p></div>
+      <div class="part"><h4>Case and case back</h4><p>Stainless steel on both sides, sealed so dust and water stay out.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="pad" id="collection">
+  <div class="wrap">
+    <h3>The collection</h3>
+    <p class="lead">Four watches, four straps. Pick the one that fits your wrist and your week.</p>
+    <div class="showcase">
+      <div class="stage" id="stage" aria-live="polite"></div>
+      <div>
+        <div class="picker" id="picker" role="tablist" aria-label="Choose a watch"></div>
+        <div class="detail" id="detail"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pad strap">
+  <div class="swatch" role="img" aria-label="Tan leather strap swatch with stitching"></div>
+  <div>
+    <h3>Tan leather, stitched by hand</h3>
+    <p class="lead">The strap softens with wear and takes on the shape of your wrist. Dark stitching runs along both edges.</p>
+  </div>
+</section>
+
+<section class="pad">
+  <div class="wrap">
+    <h3>At a glance</h3>
+    <dl class="specs">
+      <div><dt>Case</dt><dd>Stainless steel</dd></div>
+      <div><dt>Crystal</dt><dd>Domed sapphire</dd></div>
+      <div><dt>Dial</dt><dd>Black, ringed</dd></div>
+      <div><dt>Strap</dt><dd>Tan leather</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="pad cta" id="buy">
+  <h3>Wear the whole story.</h3>
+  <a class="btn" href="#collection">Shop the collection</a>
+</section>
+
+<footer><span>Fastrack Field, concept page</span><span>Frontend demo</span></footer>
+
+<script>
+(() => {
+  const track = document.getElementById('track'), v = document.getElementById('v');
+  const c1 = document.getElementById('c1'), c2 = document.getElementById('c2'), cue = document.getElementById('cue');
+  const tags = [...document.querySelectorAll('.tag')];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let dur = 0, target = 0, current = 0;
+
+  v.addEventListener('loadedmetadata', () => { dur = v.duration; v.pause(); });
+  v.load();
+
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+
+  function progress() {
+    const r = track.getBoundingClientRect();
+    return clamp(-r.top / (r.height - innerHeight));
+  }
+
+  function tick() {
+    target = progress();
+    current += (target - current) * (reduce ? 1 : .12);
+    if (Math.abs(target - current) < .0004) current = target;
+
+    // video plays across the first 78% of the scroll, then holds on the exploded frame
+    const vp = clamp(current / .92);
+    if (dur) {
+      const t = vp * (dur - .05);
+      if (Math.abs(v.currentTime - t) > 1/60) v.currentTime = t;
+    }
+
+    c1.toggleAttribute('data-hide', current > .08);
+    c2.toggleAttribute('data-hide', !(current > .22 && current < .55));
+    cue.style.opacity = current > .03 ? 0 : 1;
+    tags.forEach((el, i) => el.style.setProperty('--p', ease(clamp((current - (.64 + i * .055)) / .06)).toFixed(3)));
+    requestAnimationFrame(tick);
+  }
+
+  // collection showcase
+  const count = document.getElementById('count');
+  const items = [
+    {k:'chrono', n:'Chrono Gunmetal', price:'5,499', d:'A chronograph with sub-dials for seconds, 24 hours and the day. Gunmetal case, tan leather strap.', spec:[['Case','Gunmetal steel'],['Dial','Black chronograph'],['Strap','Tan leather']]},
+    {k:'claret', n:'Claret Steel', price:'4,999', d:'Brushed steel with a quiet black dial and a date window at three. Maroon croc-grain strap.', spec:[['Case','Brushed steel'],['Dial','Black, date'],['Strap','Maroon leather']]},
+    {k:'azure', n:'Azure Classic', price:'4,499', d:'A blue dial with a pale minute ring and clean baton markers. Nothing extra on the face.', spec:[['Case','Polished steel'],['Dial','Blue'],['Strap','Tan leather']]},
+    {k:'forest', n:'Forest Sport', price:'5,999', d:'A faceted steel case with a green dial and a date at three. Moulded green rubber strap.', spec:[['Case','Faceted steel'],['Dial','Green, date'],['Strap','Green rubber']]}
+  ];
+  const added = new Set(), stage = document.getElementById('stage'), picker = document.getElementById('picker'), detail = document.getElementById('detail');
+  stage.innerHTML = items.map(i => `<img src="img/${i.k}.jpg" alt="${i.n}">`).join('');
+  picker.innerHTML = items.map((i, n) => `<button class="opt" role="tab" data-i="${n}"><img src="img/${i.k}.jpg" alt=""><b>${i.n}</b><span>৳ ${i.price}</span></button>`).join('');
+  const imgs = [...stage.children], opts = [...picker.children];
+  function renderDetail(n) {
+    const i = items[n], on = added.has(n);
+    detail.innerHTML = `<p>${i.d}</p><dl>${i.spec.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
+      <div class="buy-row"><span class="price">৳ ${i.price}</span><button class="add" aria-pressed="${on}">${on ? 'Added to cart' : 'Add to cart'}</button></div>`;
+    detail.querySelector('.add').onclick = () => { added.has(n) ? added.delete(n) : added.add(n); count.textContent = added.size; renderDetail(n); };
+  }
+  function select(n, first) {
+    imgs.forEach((im, j) => im.classList.toggle('on', j === n));
+    opts.forEach((o, j) => o.setAttribute('aria-selected', j === n));
+    if (first) return renderDetail(n);
+    detail.classList.add('swap');
+    setTimeout(() => { renderDetail(n); detail.classList.remove('swap'); }, 180);
+  }
+  opts.forEach((o, n) => o.addEventListener('click', () => select(n)));
+  select(0, true);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
