@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06100d">
 <title>Fastrack Field — Taken apart</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,14 +19,14 @@ body{font-family:var(--body);font-size:19px;line-height:1.6;-webkit-font-smoothi
 a{color:inherit;text-decoration:none}
 :focus-visible{outline:2px solid var(--yellow);outline-offset:4px}
 
-nav{position:fixed;inset:0 0 auto 0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:22px clamp(20px,4vw,56px);font-family:var(--head);font-size:15px;mix-blend-mode:difference}
+nav{position:fixed;inset:0 0 auto 0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:max(22px,env(safe-area-inset-top)) max(clamp(20px,4vw,56px),env(safe-area-inset-right)) 22px max(clamp(20px,4vw,56px),env(safe-area-inset-left));font-family:var(--head);font-size:15px;mix-blend-mode:difference}
 nav b{font-weight:700;letter-spacing:.02em}
 nav a.buy{border:1px solid var(--steel);border-radius:99px;padding:8px 20px}
 
 /* scroll stage */
-.track{height:520vh;position:relative}
-.sticky{position:sticky;top:0;height:100vh;overflow:hidden;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,#10281f 0%,var(--bg) 70%)}
-.frame{position:relative;width:min(100vw,177.78vh);aspect-ratio:16/9}
+.track{height:520vh;height:520svh;position:relative}
+.sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;background:radial-gradient(ellipse at 50% 45%,#10281f 0%,var(--bg) 70%)}
+.frame{position:relative;width:min(100vw,177.78vh);width:min(100vw,177.78svh);aspect-ratio:16/9}
 .frame video{width:100%;height:100%;display:block;object-fit:cover}
 .frame::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,var(--bg) 100%);pointer-events:none}
 
@@ -80,7 +81,7 @@ nav a.buy{border:1px solid var(--steel);border-radius:99px;padding:8px 20px}
 .add:hover{transform:scale(1.04)}
 .add[aria-pressed="true"]{background:none;color:var(--steel);border-color:var(--line)}
 nav .cart{display:flex;gap:18px;align-items:center}
-@media (max-width:860px){.showcase{grid-template-columns:1fr}.stage{max-height:70vh}.detail dl{grid-template-columns:repeat(2,auto)}}
+@media (max-width:860px){.showcase{grid-template-columns:1fr}.stage{max-height:62svh}.detail dl{grid-template-columns:repeat(2,auto)}}
 
 /* sections */
 section.pad{padding:clamp(80px,14vh,180px) clamp(20px,6vw,96px)}
@@ -105,13 +106,58 @@ h3{font-family:var(--head);font-weight:300;font-size:clamp(34px,5vw,68px);line-h
 .btn:hover{transform:scale(1.04)}
 footer{padding:32px clamp(20px,6vw,96px);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-family:var(--head);font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
 
-@media (max-width:760px){
-  .frame{width:170vw;max-width:none}
-  .tag{display:none}
-  .part{grid-template-columns:1fr;gap:8px}
-  .strap{grid-template-columns:1fr}
-}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cue i{animation:none}.tag,.copy{transition:none}}
+
+/* ---------- responsive ---------- */
+.now{display:none}
+@media (hover:none){.opt:hover{color:var(--mute)}.opt[aria-selected="true"]:hover{color:#fff}.add:hover,.btn:hover{transform:none}.card:hover .shot img{transform:none}}
+
+/* portrait phones and tablets: crop the 16:9 video to its centre so the watch stays big, name the part in a caption */
+@media (max-width:760px), (orientation:portrait) and (max-width:1100px){
+  .frame{height:60svh;width:calc(60svh * 1.7778);max-width:none;aspect-ratio:auto}
+  .tag,.cue{display:none}
+  .copy,.copy.mid{left:max(20px,env(safe-area-inset-left));right:max(20px,env(safe-area-inset-right));bottom:calc(28px + env(safe-area-inset-bottom));text-align:left;max-width:none}
+  .copy h1,.copy h2{font-size:clamp(34px,10vw,76px)}
+  .copy p{margin-top:12px;font-size:16px}
+  .copy.mid p{margin-left:0}
+  .now{display:block;position:absolute;top:calc(84px + env(safe-area-inset-top));left:0;right:0;text-align:center;font-family:var(--head);color:#fff;font-size:17px;opacity:0;transition:opacity .4s;pointer-events:none}
+  .now small{display:block;font-family:var(--body);font-style:italic;color:var(--mute);font-size:14px;margin-top:2px}
+}
+@media (max-width:1024px){
+  body{font-size:18px}
+  .tag{width:30%;font-size:12px}
+  .tag small{display:none}
+}
+@media (max-width:760px){
+  body{font-size:17px}
+  nav{padding-top:max(14px,env(safe-area-inset-top));padding-bottom:14px}
+  nav .cart a:first-child{display:none}
+  .track{height:420vh;height:420svh}
+  section.pad{padding-top:72px;padding-bottom:72px}
+  .parts{margin-top:44px}
+  .part{grid-template-columns:1fr;gap:8px;padding:22px 0}
+  .strap{grid-template-columns:1fr}
+  .swatch{aspect-ratio:16/10}
+  .specs{grid-template-columns:1fr 1fr;gap:32px 20px;margin-top:40px}
+  .showcase{margin-top:40px}
+  .stage{max-height:62svh}
+  .opt{grid-template-columns:52px 1fr auto;gap:14px;padding:12px 0}
+  .opt img{width:52px;height:52px}
+  .detail{min-height:0;margin-top:28px}
+  .detail dl{gap:14px 28px}
+  .buy-row{flex-wrap:wrap;gap:16px 24px}
+  .add{flex:1;min-width:150px;text-align:center}
+  footer{flex-direction:column}
+}
+/* landscape phones: short screens */
+@media (max-height:520px) and (orientation:landscape){
+  .track{height:480vh}
+  .copy{bottom:20px}
+  .copy h1,.copy h2{font-size:clamp(26px,9vh,44px)}
+  .copy p{display:none}
+  .cue{display:none}
+  nav{padding-top:12px;padding-bottom:12px}
+}
 </style>
 </head>
 <body>
@@ -131,6 +177,7 @@ footer{padding:32px clamp(20px,6vw,96px);display:flex;justify-content:space-betw
 
     <div class="copy" id="c1"><h1>Time,<br>taken apart.</h1><p>Fastrack Field. Scroll to open the case.</p></div>
     <div class="copy mid" id="c2" data-hide><h2>Six parts.<br>One hour at a time.</h2><p>Everything you wear every day, laid out layer by layer.</p></div>
+    <div class="now" id="now" aria-hidden="true"></div>
     <div class="cue" id="cue"><span>Scroll</span><i></i></div>
   </div>
 </div>
@@ -192,11 +239,16 @@ footer{padding:32px clamp(20px,6vw,96px);display:flex;justify-content:space-betw
 
 <script>
 (() => {
-  const track = document.getElementById('track'), v = document.getElementById('v');
+  const track = document.getElementById('track'), v = document.getElementById('v'), sticky = track.firstElementChild, now = document.getElementById('now');
   const c1 = document.getElementById('c1'), c2 = document.getElementById('c2'), cue = document.getElementById('cue');
   const tags = [...document.querySelectorAll('.tag')];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let dur = 0, target = 0, current = 0;
+  let dur = 0, target = 0, current = 0, shown = -2;
+  const names = [...document.querySelectorAll('.tag')].map(t => { const sp = t.querySelector('span'); return sp.firstChild.textContent + '<small>' + sp.querySelector('small').textContent + '</small>'; });
+  // phones only let a video seek after a user gesture: unlock it on the first touch
+  const prime = () => { v.play().then(() => v.pause()).catch(() => {}); };
+  addEventListener('touchstart', prime, { once: true, passive: true });
+  addEventListener('pointerdown', prime, { once: true });
 
   v.addEventListener('loadedmetadata', () => { dur = v.duration; v.pause(); });
   v.load();
@@ -206,7 +258,7 @@ footer{padding:32px clamp(20px,6vw,96px);display:flex;justify-content:space-betw
 
   function progress() {
     const r = track.getBoundingClientRect();
-    return clamp(-r.top / (r.height - innerHeight));
+    return clamp(-r.top / (r.height - sticky.offsetHeight));
   }
 
   function tick() {
@@ -218,13 +270,20 @@ footer{padding:32px clamp(20px,6vw,96px);display:flex;justify-content:space-betw
     const vp = clamp(current / .92);
     if (dur) {
       const t = vp * (dur - .05);
-      if (Math.abs(v.currentTime - t) > 1/60) v.currentTime = t;
+      if (Math.abs(v.currentTime - t) > 1/48) v.currentTime = t;
     }
 
     c1.toggleAttribute('data-hide', current > .08);
     c2.toggleAttribute('data-hide', !(current > .22 && current < .55));
     cue.style.opacity = current > .03 ? 0 : 1;
-    tags.forEach((el, i) => el.style.setProperty('--p', ease(clamp((current - (.64 + i * .055)) / .06)).toFixed(3)));
+    let last = -1;
+    tags.forEach((el, i) => {
+      const pv = ease(clamp((current - (.64 + i * .055)) / .06));
+      el.style.setProperty('--p', pv.toFixed(3));
+      if (pv > .4) last = i;
+    });
+    if (last !== shown) { shown = last; if (last >= 0) now.innerHTML = names[last]; }
+    now.style.opacity = last >= 0 ? 1 : 0;
     requestAnimationFrame(tick);
   }
 
